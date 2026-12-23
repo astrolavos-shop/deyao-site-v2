@@ -1,0 +1,34 @@
+{
+  "kartes": [
+    {
+      "titlos": "Ύδρευση",
+      "perigrafi": "Δίκτυο, συντήρηση και κανονισμός",
+      "syndesmos": "ydreysi.html"
+    },
+    {
+      "titlos": "Αποχέτευση",
+      "perigrafi": "Δίκτυο, επεξεργασία λυμάτων",
+      "syndesmos": "apoxeteysi.html"
+    },
+    {
+      "titlos": "Ποιότητα νερού",
+      "perigrafi": "Πόσιμο νερό και έλεγχοι",
+      "syndesmos": "poiothta.html"
+    },
+    {
+      "titlos": "Λογαριασμός / e-bill",
+      "perigrafi": "Δείτε και πληρώστε online",
+      "syndesmos": "e-bill.html"
+    },
+    {
+      "titlos": "Δήλωση βλάβης",
+      "perigrafi": "Διαρροή ή πρόβλημα στο δίκτυο",
+      "syndesmos": "dilosi-vlavis.html"
+    },
+    {
+      "titlos": "Νέες συνδέσεις",
+      "perigrafi": "Σύνδεση ύδρευσης και αποχέτευσης",
+      "syndesmos": "nees-syndeseis.html"
+    }
+  ]
+}

@@ -189,6 +189,221 @@ content:
       - { name: perigrafi, label: "Τι δείχνει η φωτογραφία (για άτομα με προβλήματα όρασης)", type: string }
       - { name: imerominia, label: Ημερομηνία, type: date }
 
+  - name: timologio
+    label: Τιμολόγιο
+    type: file
+    path: data/timologio.json
+    format: json
+    fields:
+      - { name: simeiosi, label: Σημείωση στην αρχή, type: text }
+      - name: ydreysi
+        label: "Τέλη ύδρευσης, πόλη Ορεστιάδας"
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: "{katigoria} · {klimaka} · {timi}"
+        fields:
+          - { name: katigoria, label: Κατηγορία, type: string }
+          - { name: klimaka, label: Κλίμακα κατανάλωσης, type: string }
+          - { name: timi, label: Τιμή, type: string }
+      - name: koinoniko
+        label: Κοινωνικό τιμολόγιο
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: "{katigoria} · {timi}"
+        fields:
+          - { name: katigoria, label: Κατηγορία, type: string }
+          - { name: klimaka, label: Κλίμακα κατανάλωσης, type: string }
+          - { name: timi, label: Τιμή, type: string }
+      - { name: keimeno1, label: "Πάγιο, άλλες χρεώσεις, Δημοτικά Διαμερίσματα, εργασίες", type: rich-text, options: { format: html } }
+      - name: syndeseis
+        label: Τέλη σύνδεσης
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: "{xreosi} · {poso}"
+        fields:
+          - { name: xreosi, label: Χρέωση, type: string }
+          - { name: poso, label: Ποσό, type: string }
+      - name: ydrometra
+        label: Υδρόμετρα
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: "{typos} · {timi}"
+        fields:
+          - { name: typos, label: Τύπος, type: string }
+          - { name: timi, label: Τιμή, type: string }
+      - { name: keimeno2, label: "Αποφρακτικό όχημα, ΦΠΑ", type: rich-text, options: { format: html } }
+
+  - name: symvoulio
+    label: Διοικητικό συμβούλιο
+    type: file
+    path: data/symvoulio.json
+    format: json
+    fields:
+      - { name: eisagogi, label: Εισαγωγικό κείμενο, type: text }
+      - name: meli
+        label: Μέλη
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: "{onoma} · {idiotita}"
+        fields:
+          - { name: onoma, label: Ονοματεπώνυμο, type: string }
+          - { name: idiotita, label: Ιδιότητα, type: string }
+          - { name: onoma_en, label: Ονοματεπώνυμο στα αγγλικά, type: string }
+          - { name: idiotita_en, label: Ιδιότητα στα αγγλικά, type: string }
+
+  - name: organogramma
+    label: Οργανόγραμμα
+    type: file
+    path: data/organogramma.json
+    format: json
+    fields:
+      - { name: eikona, label: Εικόνα οργανογράμματος, type: image }
+      - { name: keimeno, label: Οργανόγραμμα σε μορφή κειμένου, type: rich-text, options: { format: html } }
+
+  - name: epikoinonia
+    label: Επικοινωνία
+    type: file
+    path: data/epikoinonia.json
+    format: json
+    fields:
+      - { name: tilefono1, label: Τηλέφωνο εξυπηρέτησης 1, type: string }
+      - { name: tilefono2, label: Τηλέφωνο εξυπηρέτησης 2, type: string }
+      - { name: orario, label: "Ωράριο (στη σελίδα Επικοινωνία)", type: text }
+      - { name: vlaves_ydreysi, label: Βλάβες ύδρευσης 24ωρο, type: string }
+      - { name: vlaves_apox, label: Βλάβες αποχέτευσης 24ωρο, type: string }
+      - { name: email, label: Email, type: string }
+      - { name: dieythynsi, label: Διεύθυνση, type: string }
+      - name: katalogos
+        label: Τηλεφωνικός κατάλογος
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: "{ypiresia} · {tilefono}"
+        fields:
+          - { name: ypiresia, label: Υπηρεσία, type: string }
+          - { name: tilefono, label: Τηλέφωνο, type: string }
+          - { name: simeiosi, label: Σημείωση, type: string }
+
+  - name: ypiresies
+    label: "Υπηρεσίες (κάρτες)"
+    type: file
+    path: data/ypiresies.json
+    format: json
+    fields:
+      - name: kartes
+        label: Κάρτες
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: "{titlos}"
+        fields:
+          - { name: titlos, label: Τίτλος, type: string }
+          - { name: perigrafi, label: Περιγραφή, type: string }
+          - { name: syndesmos, label: Σελίδα που ανοίγει, type: string }
+
+  - name: ydreysi
+    label: "Σελίδα: Ύδρευση"
+    type: file
+    path: data/ydreysi.json
+    format: json
+    fields:
+      - name: arithmoi
+        label: Μεγάλοι αριθμοί
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: "{arithmos} · {perigrafi}"
+        fields:
+          - { name: arithmos, label: Αριθμός, type: string }
+          - { name: perigrafi, label: Τι δείχνει, type: string }
+      - { name: keimeno, label: Κείμενο σελίδας, type: rich-text, options: { format: html } }
+
+  - name: epeksergasia-nerou
+    label: "Σελίδα: Επεξεργασία νερού"
+    type: file
+    path: data/epeksergasia-nerou.json
+    format: json
+    fields:
+      - name: arithmoi
+        label: Μεγάλοι αριθμοί
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: "{arithmos} · {perigrafi}"
+        fields:
+          - { name: arithmos, label: Αριθμός, type: string }
+          - { name: perigrafi, label: Τι δείχνει, type: string }
+      - { name: keimeno, label: Κείμενο σελίδας, type: rich-text, options: { format: html } }
+
+  - name: apoxeteysi
+    label: "Σελίδα: Αποχέτευση"
+    type: file
+    path: data/apoxeteysi.json
+    format: json
+    fields:
+      - name: arithmoi
+        label: Μεγάλοι αριθμοί
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: "{arithmos} · {perigrafi}"
+        fields:
+          - { name: arithmos, label: Αριθμός, type: string }
+          - { name: perigrafi, label: Τι δείχνει, type: string }
+      - { name: keimeno, label: Κείμενο σελίδας, type: rich-text, options: { format: html } }
+      - { name: kanonismos_titlos, label: Τίτλος κανονισμού, type: string }
+      - { name: kanonismos_arxeio, label: "Αρχείο κανονισμού (PDF)", type: file }
+      - { name: keimeno_telos, label: Κείμενο στο τέλος, type: rich-text, options: { format: html } }
+
+  - name: monada-lymatwn
+    label: "Σελίδα: Μονάδα λυμάτων"
+    type: file
+    path: data/monada-lymatwn.json
+    format: json
+    fields:
+      - name: arithmoi
+        label: "Μεγάλοι αριθμοί (πάνω)"
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: "{arithmos} · {perigrafi}"
+        fields:
+          - { name: arithmos, label: Αριθμός, type: string }
+          - { name: perigrafi, label: Τι δείχνει, type: string }
+      - { name: keimeno1, label: "Περιβάλλον, Σκοπός", type: rich-text, options: { format: html } }
+      - name: arithmoi2
+        label: Αριθμοί στα Γενικά χαρακτηριστικά
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: "{arithmos} · {perigrafi}"
+        fields:
+          - { name: arithmos, label: Αριθμός, type: string }
+          - { name: perigrafi, label: Τι δείχνει, type: string }
+      - { name: keimeno2, label: "Γενικά χαρακτηριστικά, Πώς λειτουργεί", type: rich-text, options: { format: html } }
+      - { name: analytika, label: Αναλυτική περιγραφή των σταδίων, type: rich-text, options: { format: html } }
+      - { name: keimeno3, label: Αυτοματισμός και απόσμηση, type: rich-text, options: { format: html } }
+      - { name: voithitika, label: Βοηθητικά έργα υποδομής, type: rich-text, options: { format: html } }
+      - { name: diataxi_eikona, label: Εικόνα γενικής διάταξης, type: image }
+      - { name: diataxi_lista, label: Λίστα κάτω από την εικόνα, type: rich-text, options: { format: html } }
+
   - name: diakopes_palia
     label: "Παλιές: Διακοπές νερού"
     type: file

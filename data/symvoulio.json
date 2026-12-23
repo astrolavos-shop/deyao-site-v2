@@ -1,0 +1,71 @@
+{
+  "eisagogi": "Η ΔΕΥΑΟ διοικείται από ενδεκαμελές Διοικητικό Συμβούλιο, που ορίζεται από το Δημοτικό Συμβούλιο. Η σημερινή σύνθεση του Διοικητικού Συμβουλίου:",
+  "meli": [
+    {
+      "onoma": "Παπαδόπουλος Αδαμάντιος",
+      "idiotita": "Πρόεδρος Δ.Σ.",
+      "onoma_en": "Papadopoulos Adamantios",
+      "idiotita_en": "Chairman of the Board"
+    },
+    {
+      "onoma": "Τσομπανίδης Αντώνιος",
+      "idiotita": "Αντιπρόεδρος Δ.Σ.",
+      "onoma_en": "Tsompanidis Antonios",
+      "idiotita_en": "Vice-Chairman of the Board"
+    },
+    {
+      "onoma": "Μανάβη Μαρία",
+      "idiotita": "Δημοτική Σύμβουλος",
+      "onoma_en": "Manavi Maria",
+      "idiotita_en": "Municipal Councillor"
+    },
+    {
+      "onoma": "Χατζηπαναγιώτου Αθηνόδωρος",
+      "idiotita": "Δημοτικός Σύμβουλος",
+      "onoma_en": "Chatzipanagiotou Athinodoros",
+      "idiotita_en": "Municipal Councillor"
+    },
+    {
+      "onoma": "Μπραϊκούδη Ευαγγελία",
+      "idiotita": "Δημοτική Σύμβουλος",
+      "onoma_en": "Braikoudi Evangelia",
+      "idiotita_en": "Municipal Councillor"
+    },
+    {
+      "onoma": "Περιστεράκης Ιωάννης",
+      "idiotita": "Δημοτικός Σύμβουλος",
+      "onoma_en": "Peristerakis Ioannis",
+      "idiotita_en": "Municipal Councillor"
+    },
+    {
+      "onoma": "Μαυρίδης Βασίλειος",
+      "idiotita": "Δημοτικός Σύμβουλος",
+      "onoma_en": "Mavridis Vasileios",
+      "idiotita_en": "Municipal Councillor"
+    },
+    {
+      "onoma": "Μίντζιας Αναστάσιος",
+      "idiotita": "Εκπρόσωπος Εργαζομένων",
+      "onoma_en": "Mintzias Anastasios",
+      "idiotita_en": "Employee Representative"
+    },
+    {
+      "onoma": "Γεροντίδης Αντώνιος",
+      "idiotita": "Αρχιτέκτων",
+      "onoma_en": "Gerontidis Antonios",
+      "idiotita_en": "Architect"
+    },
+    {
+      "onoma": "Χαβουζούδη Μαρία",
+      "idiotita": "Δημότισσα",
+      "onoma_en": "Chavouzoudi Maria",
+      "idiotita_en": "Citizen of the Municipality"
+    },
+    {
+      "onoma": "Πετριτζίκη Ευφροσύνη",
+      "idiotita": "Δημότισσα",
+      "onoma_en": "Petritziki Efrosyni",
+      "idiotita_en": "Citizen of the Municipality"
+    }
+  ]
+}

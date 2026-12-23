@@ -576,3 +576,7 @@ html.dark .cta.lang-toggle{background:#fff;color:#0A0A6E}
 body{top:0!important}
 iframe.skiptranslate,.goog-te-banner-frame,#goog-gt-tt,.goog-te-balloon-frame,.VIpgJd-ZVi9od-ORHb-OEVmcd,.VIpgJd-ZVi9od-aZ2wEe-wOHMyf{display:none!important}
 .goog-text-highlight{background:none!important;box-shadow:none!important}
+
+/* επεξεργάσιμα τμήματα κειμένου (CMS): ίδια απόσταση με πριν */
+.prose [data-t="html"]>h2:first-child{margin-top:40px}
+@media(max-width:700px){.prose [data-t="html"]>h2:first-child{margin-top:28px}}
