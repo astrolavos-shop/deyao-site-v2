@@ -13,6 +13,16 @@
   function gr(d) { var p = String(d || '').slice(0, 10).split('-'); return p.length === 3 ? p[2] + '/' + p[1] + '/' + p[0] : esc(d); }
   function name(u) { try { return decodeURIComponent(String(u).split('/').pop()).replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' '); } catch (e) { return 'Αρχείο'; } }
   function ext(u) { var m = String(u).match(/\.([a-z0-9]+)$/i); return m ? m[1].toUpperCase() : 'ΑΡΧΕΙΟ'; }
+  function oldFiles(x) { return (x.palia_arxeia || []).filter(function (f) { return f && f.url; }).map(function (f) { return '<li><a href="' + esc(f.url) + '">' + esc(f.onoma || name(f.url)) + '</a> <small>(' + ext(f.url) + ')</small></li>'; }).join(''); }
+  function nfiles(x) { return (x.synimmena || []).filter(Boolean).length + (x.palia_arxeia || []).filter(function (f) { return f && f.url; }).length; }
+  // τίτλος με συνημμένα (ανοίγει), ή σκέτος σύνδεσμος προς τη σελίδα της ανακοίνωσης
+  function entry(id, x, pill, title, text) {
+    var f = files(x.synimmena) + oldFiles(x), n = nfiles(x);
+    var body = (text || '') + (f ? '<ul class="flist">' + f + '</ul>' : '');
+    if (!body && x.selida) title = '<a href="' + esc(x.selida) + '">' + title + '</a>';
+    else if (n) title += ' <small>(' + n + ' αρχεία)</small>';
+    return li(id, x.imerominia, pill, title, body);
+  }
   function doc(u, label) { return u ? '<a class="doc" href="' + esc(u) + '"><div>' + esc(label || name(u)) + '</div><span>' + ext(u) + '</span></a>' : ''; }
   function files(l) { return (l || []).filter(Boolean).map(function (u) { return '<li><a href="' + esc(u) + '">' + esc(name(u)) + '</a> <small>(' + ext(u) + ')</small></li>'; }).join(''); }
   function hash(s) { var h = 0; s = String(s || ''); for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); }
@@ -24,7 +34,7 @@
   var MON = ['Ιαν', 'Φεβ', 'Μαρ', 'Απρ', 'Μαΐ', 'Ιουν', 'Ιουλ', 'Αυγ', 'Σεπ', 'Οκτ', 'Νοε', 'Δεκ'];
   function card(href, date, tag, title, meta) {
     var p = String(date || '').slice(0, 10).split('-');
-    return '<a class="ecard" href="' + esc(href) + '"><span class="etop"><time class="cal" datetime="' + esc(p.join('-')) + '"><b>' + esc(p[2] || '') + '</b><span>' + (MON[+p[1] - 1] || '') + '</span><small>' + esc(p[0]) + '</small></time><span class="etag">' + esc(tag) + '</span></span><h3>' + esc(title) + '</h3><span class="emeta"><span>' + esc(meta) + '</span><span class="ego" aria-hidden="true">Προβολή</span></span></a>';
+    return '<a class="ecard" href="' + esc(href) + '"><span class="etop"><time class="cal" datetime="' + esc(p.join('-')) + '"><b>' + esc(+p[2] || '') + '</b><span>' + (MON[+p[1] - 1] || '') + '</span><small>' + esc(p[0]) + '</small></time><span class="etag">' + esc(tag) + '</span></span><h3>' + esc(title) + '</h3><span class="emeta"><span>' + esc(meta) + '</span><span class="ego" aria-hidden="true">Προβολή</span></span></a>';
   }
   var CAT = {'Δεξαμενές νερού της ΔΕΥΑ Ορεστιάδας': 'dexamenes', 'Εγκαταστάσεις βιολογικού καθαρισμού Όρδας': 'viologikos', 'Εγκαταστάσεις δεξαμενών Ορεστιάδας': 'dexamenes-oresti', 'Μονάδα καθαρισμού φίλτρων νερού Λεπτής Ορεστιάδας': 'leptis', 'Συλλεκτικές φωτογραφίες της Ορεστιάδας': 'syllektikes'};
   function recount(g) {
@@ -54,7 +64,7 @@
       g.items.push({url: u, spot: String(x.simeio || '').trim()});
     });
     var keys = Object.keys(years).sort(function (a, b) { return b - a; });
-    if (!keys.length) return;
+    if (!keys.length) { el.innerHTML = ''; return; }
     var open = el.querySelector('[role="tab"][aria-selected="true"]');
     var current = open ? open.id.slice(4) : location.hash.indexOf('#analyseis-') === 0 ? location.hash.slice(11) : '';
     var tabs = keys.map(function (y, i) {
@@ -81,6 +91,29 @@
       });
     });
   }
+  // αρχική: ό,τι σβηστεί από το CMS φεύγει και από τις φωτογραφίες της αρχικής
+  function homePhotos(box, l) {
+    if (!box) return;
+    var keep = {};
+    l.forEach(function (x) { var img = x.eikona || x.palia_eikona; if (img) keep[img.replace(/^\//, '')] = x.titlos; });
+    box.querySelectorAll('a.g').forEach(function (a) {
+      var t = keep[a.getAttribute('href').replace(/^\//, '')];
+      if (t === undefined) a.remove(); else if (t) a.setAttribute('data-cap', t);
+    });
+  }
+  // κάθε ενότητα: οι νέες καταχωρίσεις (k.json) και οι παλιές (k-palia.json)
+  function load(k) {
+    return Promise.all(['', '-palia'].map(function (s) {
+      return fetch('/data/' + k + s + '.json', {cache: 'no-cache'}).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); });
+    })).then(function (a) { return (a[0] || []).concat(a[1] || []); });
+  }
+  // περιγραφή αρχείων στις κάρτες της αρχικής, π.χ. «8 αρχεία PDF»
+  function meta(x, none) {
+    var u = (x.synimmena || []).concat((x.palia_arxeia || []).map(function (f) { return f && f.url; })).filter(Boolean);
+    if (!u.length) return none;
+    var pdf = u.every(function (v) { return /\.pdf$/i.test(v); }) ? ' PDF' : '';
+    return u.length + (u.length === 1 ? ' αρχείο' : ' αρχεία') + pdf;
+  }
   var PAGE = {anakoinoseis: '/nea.html', diagonismoi: '/diagonismoi.html', diakopes: '/diakopes.html', apofaseis: '/i-deyao.html'};
   var R = {
     apofaseis: function (x, id) {
@@ -90,30 +123,31 @@
     },
     diakopes: function (x, id) {
       var t = esc(x.perioxes) + (x.ores ? ', ' + esc(x.ores) : '');
-      var b = '<p>Κατάσταση: <b>' + esc(x.katastasi || 'Προγραμματισμένη') + '</b></p>' + (x.keimeno ? '<p>' + esc(x.keimeno) + '</p>' : '');
-      return li(id, x.imerominia, 'Διακοπή νερού', t, b);
+      // στις παλιές (ολοκληρωμένες) δεν γράφεται «Κατάσταση»
+      var b = (x.katastasi !== 'Ολοκληρώθηκε' ? '<p>Κατάσταση: <b>' + esc(x.katastasi || 'Προγραμματισμένη') + '</b></p>' : '') + (x.keimeno ? '<p>' + esc(x.keimeno) + '</p>' : '');
+      return entry(id, x, 'Διακοπή νερού', t, b);
     },
-    anakoinoseis: function (x, id) {
-      var f = files(x.synimmena);
-      return li(id, x.imerominia, x.katigoria || 'Ανακοίνωση', esc(x.titlos), (x.keimeno || '') + (f ? '<ul class="flist">' + f + '</ul>' : ''));
-    },
-    diagonismoi: function (x, id) {
-      var f = files(x.synimmena);
-      var b = (x.kodikos ? '<p>' + esc(x.kodikos) + '</p>' : '') + (x.keimeno ? '<p>' + esc(x.keimeno) + '</p>' : '') + (f ? '<ul class="flist">' + f + '</ul>' : '');
-      return li(id, x.imerominia, x.eidos || 'Διαγωνισμός', esc(x.titlos), b);
+    anakoinoseis: function (x, id) { return entry(id, x, x.katigoria || 'Ανακοίνωση', esc(x.titlos), x.keimeno); },
+    diagonismoi: function (x, id, into) {
+      var t = (x.kodikos ? '<p>' + esc(x.kodikos) + '</p>' : '') + (x.keimeno ? '<p>' + esc(x.keimeno) + '</p>' : '');
+      return entry(id, x, into === 'nea-list' && x.eidos !== 'Πρόσκληση' ? 'Διαγωνισμός' : x.eidos || 'Διαγωνισμός', esc(x.titlos), t);
     },
     programmata: function (x) { return doc(x.pdf, x.titlos + ' (' + x.etos + ')' + (x.programma ? ' · ' + x.programma : '')); },
-    oikonomika: function (x) { return doc(x.pdf, x.titlos); },
+    oikonomika: function (x) {
+      var u = x.pdf || x.syndesmos;
+      return u ? '<a class="doc" href="' + esc(u) + '" target="_blank" rel="noopener"><div>' + esc(x.titlos) + '</div><span>' + ext(u) + '<span class="vh"> (ανοίγει σε νέα καρτέλα)</span></span></a>' : '';
+    },
     fotografies: function (x) {
-      if (!x.eikona) return '';
+      var img = x.eikona || x.palia_eikona;
+      if (!img) return '';
       var cap = x.titlos || 'Φωτογραφία';
-      return '<a class="g" href="' + esc(x.eikona) + '" data-cat="' + esc(CAT[x.katigoria] || 'cms') + '" data-cap="' + esc(cap) + '" aria-label="Μεγέθυνση: ' + esc(cap) + '"><img src="' + esc(x.eikona) + '" alt="' + esc(x.perigrafi || cap) + '" loading="lazy"></a>';
+      return '<a class="g" href="' + esc(img.replace(/^\//, '')) + '" data-cat="' + esc(CAT[x.katigoria] || 'cms') + '" data-cap="' + esc(cap) + '" aria-label="Μεγέθυνση: ' + esc(cap) + '"><img src="' + esc(x.eikona || x.mikrografia || img) + '" alt="' + esc(x.perigrafi || cap) + '" loading="lazy"></a>';
     }
   };
   var C = {
-    anakoinoseis: function (x) { var n = (x.synimmena || []).filter(Boolean).length; return [x.katigoria || 'Ανακοίνωση', x.titlos, n ? n + (n === 1 ? ' αρχείο' : ' αρχεία') : 'Ανακοίνωση']; },
-    diagonismoi: function (x) { var n = (x.synimmena || []).filter(Boolean).length; return ['Διαγωνισμός', x.titlos, n ? n + (n === 1 ? ' αρχείο' : ' αρχεία') : (x.kodikos || 'Διαγωνισμός')]; },
-    diakopes: function (x) { return ['Διακοπή νερού', 'Διακοπή νερού: ' + x.perioxes + (x.ores ? ', ' + x.ores : ''), x.katastasi || 'Ανακοίνωση']; },
+    anakoinoseis: function (x) { return [x.katigoria || 'Ανακοίνωση', x.titlos, meta(x, 'Ανακοίνωση')]; },
+    diagonismoi: function (x) { return ['Διαγωνισμός', x.titlos, meta(x, x.kodikos || 'Διαγωνισμός')]; },
+    diakopes: function (x) { var t = String(x.perioxes); return ['Διακοπή νερού', (x.selida || /διακοπ/i.test(t) ? '' : 'Διακοπή νερού: ') + t + (x.ores ? ', ' + x.ores : ''), !x.katastasi || x.katastasi === 'Ολοκληρώθηκε' ? 'Ανακοίνωση' : x.katastasi]; },
     apofaseis: function (x) { return ['Απόφαση ΔΣ', 'Απόφαση ' + x.arithmos + ': ' + x.thema, 'Απόφαση ΔΣ']; }
   };
   var LIST = {programmata: 'div', oikonomika: 'div', fotografies: 'div'};
@@ -128,25 +162,29 @@
     var k = el.getAttribute('data-cms');
     if (k === 'analyseis') {
       // αν η φόρτωση αποτύχει, μένουν οι σύνδεσμοι που υπάρχουν ήδη στη σελίδα
-      fetch('/data/analyseis.json', {cache: 'no-cache'}).then(function (r) { return r.json(); }).then(function (l) { analyseis(el, l || []); }).catch(function () {});
+      load('analyseis').then(function (l) { analyseis(el, l || []); }).catch(function () {});
       return;
     }
     if (!R[k]) return;
     var quiet = el.hasAttribute('data-quiet');
-    fetch('/data/' + k + '.json', {cache: 'no-cache'}).then(function (r) { return r.json(); }).then(function (l) {
+    (k === 'apofaseis' || k === 'programmata' ? fetch('/data/' + k + '.json', {cache: 'no-cache'}).then(function (r) { return r.json(); }) : load(k)).then(function (l) {
       l = (l || []).slice().sort(function (a, b) { return String(b.imerominia || b.etos || '').localeCompare(String(a.imerominia || a.etos || '')); });
+      var old = el.getAttribute('data-old');
+      if (old) document.querySelectorAll(old).forEach(function (e) { e.remove(); });
+      if (k === 'fotografies' && el.getAttribute('data-into')) recount(document.getElementById(el.getAttribute('data-into')));
+      if (el.getAttribute('data-home')) { homePhotos(document.getElementById(el.getAttribute('data-home')), l); return; }
       conds(el).forEach(function (c) { l = l.filter(function (x) { return c[1].indexOf(String(x[c[0]] || '')) >= 0; }); });
       var n = parseInt(el.getAttribute('data-limit'), 10); if (n) l = l.slice(0, n);
       if (!l.length) { el.innerHTML = quiet ? '' : '<p>Δεν υπάρχουν καταχωρίσεις.</p>'; return; }
       var into = el.getAttribute('data-into') && document.getElementById(el.getAttribute('data-into'));
       var html;
       if (el.hasAttribute('data-card') && C[k]) {
-        html = l.map(function (x) { var c = C[k](x); return card(PAGE[k] + '#' + iid(k, x), x.imerominia, c[0], c[1], c[2]); }).join('');
+        html = l.map(function (x) { var c = C[k](x); return card(x.selida || PAGE[k] + '#' + iid(k, x), x.imerominia, c[0], c[1], c[2]); }).join('');
       } else {
-        html = l.map(function (x) { return R[k](x, iid(k, x)); }).join('');
+        html = l.map(function (x) { return R[k](x, iid(k, x), el.getAttribute('data-into')); }).join('');
       }
       if (into) {
-        if (k === 'fotografies') { into.insertAdjacentHTML('afterbegin', html); recount(into); return; }
+        if (k === 'fotografies') { into.querySelectorAll('a.g').forEach(function (a) { a.remove(); }); into.insertAdjacentHTML('beforeend', html); recount(into); return; }
         into.insertAdjacentHTML('beforeend', html); resort(into);
         var max = parseInt(el.getAttribute('data-max'), 10);
         if (max) while (into.children.length > max) into.removeChild(into.lastElementChild);
