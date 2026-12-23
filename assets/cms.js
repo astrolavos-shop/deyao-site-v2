@@ -114,6 +114,40 @@
     var pdf = u.every(function (v) { return /\.pdf$/i.test(v); }) ? ' PDF' : '';
     return u.length + (u.length === 1 ? ' αρχείο' : ' αρχεία') + pdf;
   }
+  // έργα: κάρτα με στοιχεία (αν έχει στοιχεία ή κείμενο), αλλιώς πλατύς σύνδεσμος
+  var STATUS = ['Αρχική σελίδα', 'Σελίδα Έργα', 'Ενταχθέντα έργα', 'Υπό κατασκευή', 'Εκτελεσθέντα'];
+  function ergo(x, thesi) {
+    var u = x.pdf || x.syndesmos, facts = (x.stoixeia || []).filter(function (f) { return f && (f.etiketa || f.timi); });
+    if (STATUS.indexOf(thesi) >= 0 || (!facts.length && !x.keimeno)) {
+      return '<a class="pfeat-home" href="' + esc(x.selida || u || '#') + '">' + (x.logotypo ? '<img src="' + esc(x.logotypo) + '" alt="">' : '') +
+        '<span>' + (x.etiketa ? '<span class="pf-badge">' + esc(x.etiketa) + '</span>' : '') + '<b>' + esc(x.titlos) + '</b>' + (x.ypotitlos ? '<small>' + esc(x.ypotitlos) + '</small>' : '') + '</span><span class="pfh-go">Προβολή</span></a>';
+    }
+    return '<article class="pcard' + (thesi.indexOf('2014-2020') >= 0 ? ' p1420' : '') + '"' + (x.anchor ? ' id="' + esc(x.anchor) + '"' : '') + '><span class="pf-badge">' + esc(x.etiketa || 'Έργο') + '</span><h3>' + esc(x.titlos) + '</h3>' +
+      (facts.length ? '<dl class="pf-facts">' + facts.map(function (f) { return '<div><dt>' + esc(f.etiketa) + '</dt><dd>' + esc(f.timi) + '</dd></div>'; }).join('') + '</dl>' : '') + (x.keimeno || '') +
+      (u ? '<details class="pdfprev"><summary>Προεπισκόπηση PDF</summary><div class="pdfview"><iframe data-src="' + esc(u) + '#view=FitH" title="Προεπισκόπηση PDF: ' + esc(x.titlos) + '"></iframe></div></details><p class="pdf-actions"><a class="btn" href="' + esc(u) + '" target="_blank" rel="noopener">Άνοιγμα PDF<span class="vh"> (ανοίγει σε νέα καρτέλα)</span></a> <a class="btn alt" href="' + esc(u) + '" download>Λήψη PDF</a></p>' : '') + '</article>';
+  }
+  function erga(el, all) {
+    var thesi = el.getAttribute('data-thesi');
+    var l = all.filter(function (x) { return [].concat(x.emfanisi || []).indexOf(thesi) >= 0; });
+    el.innerHTML = l.map(function (x) { return ergo(x, thesi); }).join('');
+    var keno = el.previousElementSibling;
+    if (l.length && keno && keno.className === 'erga-keno') keno.remove();
+    var t = location.hash && document.getElementById(location.hash.slice(1));
+    if (t && el.contains(t)) t.scrollIntoView();
+  }
+  // πίνακας «Σύνολα ανά έτος»: παλιές γραμμές και ό,τι έχει σύνολα από τους νέους προϋπολογισμούς
+  function euro(v) { v = String(v == null ? '' : v).trim(); return v && v.indexOf('€') < 0 ? v + ' €' : v; }
+  function synola() {
+    var body = document.getElementById('synola-grammes'), title = document.getElementById('synola-titlos');
+    var get = function (u) { return fetch(u, {cache: 'no-cache'}).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); };
+    Promise.all([get('/data/synola-palia.json'), load('oikonomika')]).then(function (a) {
+      var years = {};
+      (a[0] || []).concat((a[1] || []).filter(function (x) { return x.eidos === 'Προϋπολογισμός' && (x.esoda || x.exoda); })).forEach(function (x) { if (x.etos) years[x.etos] = x; });
+      var keys = Object.keys(years).sort(function (x, y) { return y - x; });
+      body.innerHTML = keys.map(function (y) { var x = years[y]; return '<tr><th scope="row">' + esc(y) + '</th><td class="num">' + esc(euro(x.esoda)) + '</td><td class="num">' + esc(euro(x.exoda)) + '</td><td class="num">' + esc(euro(x.apothematiko)) + '</td><td>' + esc(x.anagrafi || '') + '</td></tr>'; }).join('');
+      title.textContent = 'Σύνολα προϋπολογισμών' + (keys.length ? ' ' + keys[keys.length - 1] + (keys.length > 1 ? '–' + keys[0] : '') : '');
+    }).catch(function () {});
+  }
   var PAGE = {anakoinoseis: '/nea.html', diagonismoi: '/diagonismoi.html', diakopes: '/diakopes.html', apofaseis: '/i-deyao.html'};
   var R = {
     apofaseis: function (x, id) {
@@ -132,7 +166,11 @@
       var t = (x.kodikos ? '<p>' + esc(x.kodikos) + '</p>' : '') + (x.keimeno ? '<p>' + esc(x.keimeno) + '</p>' : '');
       return entry(id, x, into === 'nea-list' && x.eidos !== 'Πρόσκληση' ? 'Διαγωνισμός' : x.eidos || 'Διαγωνισμός', esc(x.titlos), t);
     },
-    programmata: function (x) { return doc(x.pdf, x.titlos + ' (' + x.etos + ')' + (x.programma ? ' · ' + x.programma : '')); },
+    programmata: function (x) {
+      // παλιές καταχωρίσεις χωρίς αρχείο
+      if (!x.pdf && x.syndesmos) return '<a class="doc" href="' + esc(x.syndesmos) + '"><div>' + esc(x.titlos) + '</div><span>' + esc(x.etos) + '</span></a>';
+      return doc(x.pdf, x.titlos + ' (' + x.etos + ')' + (x.programma ? ' · ' + x.programma : ''));
+    },
     oikonomika: function (x) {
       var u = x.pdf || x.syndesmos;
       return u ? '<a class="doc" href="' + esc(u) + '" target="_blank" rel="noopener"><div>' + esc(x.titlos) + '</div><span>' + ext(u) + '<span class="vh"> (ανοίγει σε νέα καρτέλα)</span></span></a>' : '';
@@ -165,10 +203,19 @@
       load('analyseis').then(function (l) { analyseis(el, l || []); }).catch(function () {});
       return;
     }
+    if (k === 'erga') {
+      load('erga').then(function (l) {
+        var old = el.getAttribute('data-old');
+        if (old) document.querySelectorAll(old).forEach(function (e) { e.remove(); });
+        erga(el, l);
+      }).catch(function () {});
+      return;
+    }
+    if (k === 'synola') { synola(); return; }
     if (!R[k]) return;
     var quiet = el.hasAttribute('data-quiet');
-    (k === 'apofaseis' || k === 'programmata' ? fetch('/data/' + k + '.json', {cache: 'no-cache'}).then(function (r) { return r.json(); }) : load(k)).then(function (l) {
-      l = (l || []).slice().sort(function (a, b) { return String(b.imerominia || b.etos || '').localeCompare(String(a.imerominia || a.etos || '')); });
+    (k === 'apofaseis' ? fetch('/data/' + k + '.json', {cache: 'no-cache'}).then(function (r) { return r.json(); }) : load(k)).then(function (l) {
+      l = (l || []).slice(); if (k !== 'programmata') l.sort(function (a, b) { return String(b.imerominia || b.etos || '').localeCompare(String(a.imerominia || a.etos || '')); });
       var old = el.getAttribute('data-old');
       if (old) document.querySelectorAll(old).forEach(function (e) { e.remove(); });
       if (k === 'fotografies' && el.getAttribute('data-into')) recount(document.getElementById(el.getAttribute('data-into')));
