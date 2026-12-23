@@ -38,6 +38,49 @@
   function resort(box) {
     [].slice.call(box.children).sort(function (a, b) { return dt(b).localeCompare(dt(a)); }).forEach(function (e) { box.appendChild(e); });
   }
+  /* Αναλύσεις νερού: καρτέλες ανά έτος, μέσα ανά Δημοτική Ενότητα και οικισμό */
+  var UNITS = ['Βύσσας', 'Ορεστιάδας', 'Τριγώνου', 'Κυπρίνου'];
+  var NEWTAB = ' (PDF, ανοίγει σε νέα καρτέλα)';
+  function alink(u, text, extra) { return '<a href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(text) + '<span class="vh">' + esc(extra) + NEWTAB + '</span></a>'; }
+  function analyseis(el, l) {
+    var years = {};
+    l.forEach(function (x) {
+      var u = x.pdf || x.syndesmos, name = String(x.oikismos || '').trim();
+      if (!u || !x.etos || !name) return;
+      var unit = (years[x.etos] = years[x.etos] || {});
+      var group = (unit[x.enotita] = unit[x.enotita] || []);
+      var g = group.filter(function (a) { return a.name === name; })[0];
+      if (!g) group.push(g = {name: name, items: []});
+      g.items.push({url: u, spot: String(x.simeio || '').trim()});
+    });
+    var keys = Object.keys(years).sort(function (a, b) { return b - a; });
+    if (!keys.length) return;
+    var open = el.querySelector('[role="tab"][aria-selected="true"]');
+    var current = open ? open.id.slice(4) : location.hash.indexOf('#analyseis-') === 0 ? location.hash.slice(11) : '';
+    var tabs = keys.map(function (y, i) {
+      var on = y === current;
+      return '<button type="button" class="chip" role="tab" id="tab-' + esc(y) + '" aria-controls="analyseis-' + esc(y) + '" aria-selected="' + on + '" tabindex="' + (on || (!current && !i) ? 0 : -1) + '">' + esc(y) + '</button>';
+    }).join('');
+    var panels = keys.map(function (y) {
+      var body = UNITS.filter(function (n) { return years[y][n]; }).map(function (n) {
+        return '<h4>Δημοτική Ενότητα ' + esc(n) + '</h4><ul class="anal-list">' + years[y][n].map(function (g) {
+          if (g.items.length === 1 && !g.items[0].spot) return '<li>' + alink(g.items[0].url, g.name, '') + '</li>';
+          return '<li class="multi"><span>' + esc(g.name) + ':</span> ' + g.items.map(function (it, i) { return alink(it.url, it.spot || 'Δείγμα ' + (i + 1), ' – ' + g.name); }).join(' ') + '</li>';
+        }).join('') + '</ul>';
+      }).join('');
+      return '<div class="anal-panel" role="tabpanel" id="analyseis-' + esc(y) + '" aria-labelledby="tab-' + esc(y) + '" tabindex="0"' + (y === current ? '' : ' hidden') + '><h3>Αναλύσεις ' + esc(y) + '</h3>' + body + '</div>';
+    }).join('');
+    el.innerHTML = '<div class="yrs" role="tablist" aria-label="Έτος αναλύσεων">' + tabs + '</div>' + panels;
+    var btns = [].slice.call(el.querySelectorAll('[role="tab"]'));
+    function select(t) { btns.forEach(function (b) { var on = b === t; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; document.getElementById(b.getAttribute('aria-controls')).hidden = !on; }); }
+    btns.forEach(function (t, i) {
+      t.addEventListener('click', function () { select(t); });
+      t.addEventListener('keydown', function (e) {
+        var n = btns.length, j = e.key === 'ArrowRight' ? (i + 1) % n : e.key === 'ArrowLeft' ? (i - 1 + n) % n : e.key === 'Home' ? 0 : e.key === 'End' ? n - 1 : null;
+        if (j !== null) { e.preventDefault(); select(btns[j]); btns[j].focus(); }
+      });
+    });
+  }
   var PAGE = {anakoinoseis: '/nea.html', diagonismoi: '/diagonismoi.html', diakopes: '/diakopes.html', apofaseis: '/i-deyao.html'};
   var R = {
     apofaseis: function (x, id) {
@@ -82,7 +125,13 @@
     return c;
   }
   document.querySelectorAll('[data-cms]').forEach(function (el) {
-    var k = el.getAttribute('data-cms'); if (!R[k]) return;
+    var k = el.getAttribute('data-cms');
+    if (k === 'analyseis') {
+      // αν η φόρτωση αποτύχει, μένουν οι σύνδεσμοι που υπάρχουν ήδη στη σελίδα
+      fetch('/data/analyseis.json', {cache: 'no-cache'}).then(function (r) { return r.json(); }).then(function (l) { analyseis(el, l || []); }).catch(function () {});
+      return;
+    }
+    if (!R[k]) return;
     var quiet = el.hasAttribute('data-quiet');
     fetch('/data/' + k + '.json', {cache: 'no-cache'}).then(function (r) { return r.json(); }).then(function (l) {
       l = (l || []).slice().sort(function (a, b) { return String(b.imerominia || b.etos || '').localeCompare(String(a.imerominia || a.etos || '')); });

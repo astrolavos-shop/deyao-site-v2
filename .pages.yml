@@ -105,6 +105,27 @@ content:
         options: { values: [Προϋπολογισμός, Ισολογισμός, Απολογισμός, Άλλο] }
       - { name: pdf, label: Αρχείο PDF, type: file }
 
+  - name: analyseis
+    label: Αναλύσεις νερού
+    type: file
+    path: data/analyseis.json
+    format: json
+    list:
+      collapsible:
+        collapsed: true
+        summary: "{etos} · {enotita} · {oikismos} {simeio}"
+    fields:
+      - { name: etos, label: Έτος, type: number, required: true }
+      - name: enotita
+        label: Δημοτική Ενότητα
+        type: select
+        required: true
+        options: { values: [Βύσσας, Ορεστιάδας, Τριγώνου, Κυπρίνου] }
+      - { name: oikismos, label: Οικισμός, type: string, required: true }
+      - { name: simeio, label: "Σημείο δειγματοληψίας (μόνο αν ο οικισμός έχει πολλά, π.χ. Πλατεία)", type: string }
+      - { name: pdf, label: Αρχείο PDF της ανάλυσης, type: file }
+      - { name: syndesmos, label: "Σύνδεσμος παλιού αρχείου (στις νέες αναλύσεις μένει κενό)", type: string }
+
   - name: fotografies
     label: Φωτογραφικό υλικό
     type: file
