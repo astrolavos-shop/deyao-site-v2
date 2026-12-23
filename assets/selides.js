@@ -62,7 +62,7 @@
     if (cards.length !== 3) return;
     var p = cards[0].querySelectorAll('p');
     p[0].innerHTML = [d.tilefono1, d.tilefono2].filter(Boolean).map(telA).join('<br>');
-    p[1].innerHTML = esc(d.orario).replace(/\n/g, '<br>');
+    p[1].innerHTML = esc(d.imeres) + ' ' + esc(d.ores) + (d.ores_exoflisis ? '<br>(εξόφληση ' + esc(d.ores_exoflisis) + ')' : '');
     cards[1].querySelector('p').innerHTML = 'Ύδρευση<br>' + telA(d.vlaves_ydreysi) + '<br>Αποχέτευση<br>' + telA(d.vlaves_apox);
     cards[2].querySelector('p').innerHTML = '<a href="mailto:' + esc(d.email) + '">' + esc(d.email) + '</a><br>' + esc(d.dieythynsi);
     var map = document.querySelector('iframe.map');
@@ -73,6 +73,16 @@
       var btn = map.nextElementSibling && map.nextElementSibling.querySelector('a');
       if (btn) btn.href = 'https://www.google.com/maps/search/?api=1&query=' + q;
     }
+  }
+
+  // Ωράριο: όπου υπάρχει <span data-orario="..."> (πάνω μπάρα και κείμενα). Αλλάζει μόνο αν διαφέρει από το αρχικό.
+  function hours(d) {
+    var was = {imeres: 'Δευτέρα – Παρασκευή', ores: '07:00 – 15:00', exoflisi: '07:30 – 14:00'};
+    var now = {imeres: d.imeres, ores: d.ores, exoflisi: d.ores_exoflisis};
+    document.querySelectorAll('[data-orario]').forEach(function (el) {
+      var k = el.getAttribute('data-orario'), v = now[k];
+      if (v && v !== was[k]) el.textContent = el.hasAttribute('data-compact') ? v.replace(/\s*[–-]\s*/, '–') : v;
+    });
   }
 
   // Αλλαγμένα τηλέφωνα / email / διεύθυνση σε όλη τη σελίδα (πάνω μπάρα, υποσέλιδο, κείμενα).
@@ -110,6 +120,7 @@
     Promise.all(jobs).then(function () { return get('epikoinonia'); }).then(function (d) {
       if (/epikoinonia(\.html)?$/.test(location.pathname)) contactPage(d);
       swap(d);
+      hours(d);
     }).catch(function () {});
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();

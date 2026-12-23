@@ -241,6 +241,9 @@ content:
           - { name: typos, label: Τύπος, type: string }
           - { name: timi, label: Τιμή, type: string }
       - { name: keimeno2, label: "Αποφρακτικό όχημα, ΦΠΑ", type: rich-text, options: { format: html } }
+      - { name: apoxeteysi_pososto, label: "Υπολογισμός κόστους: τέλος αποχέτευσης % επί του νερού", type: string }
+      - { name: fpa_nerou, label: "Υπολογισμός κόστους: ΦΠΑ % νερού και παγίου", type: string }
+      - { name: fpa_apoxeteysis, label: "Υπολογισμός κόστους: ΦΠΑ % αποχέτευσης", type: string }
 
   - name: symvoulio
     label: Διοικητικό συμβούλιο
@@ -279,7 +282,9 @@ content:
     fields:
       - { name: tilefono1, label: Τηλέφωνο εξυπηρέτησης 1, type: string }
       - { name: tilefono2, label: Τηλέφωνο εξυπηρέτησης 2, type: string }
-      - { name: orario, label: "Ωράριο (στη σελίδα Επικοινωνία)", type: text }
+      - { name: imeres, label: "Ημέρες λειτουργίας", type: string }
+      - { name: ores, label: "Ωράριο λειτουργίας (π.χ. 07:00 – 15:00)", type: string }
+      - { name: ores_exoflisis, label: "Ωράριο εξόφλησης (π.χ. 07:30 – 14:00)", type: string }
       - { name: vlaves_ydreysi, label: Βλάβες ύδρευσης 24ωρο, type: string }
       - { name: vlaves_apox, label: Βλάβες αποχέτευσης 24ωρο, type: string }
       - { name: email, label: Email, type: string }
