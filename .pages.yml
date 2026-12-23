@@ -218,7 +218,8 @@ content:
           - { name: katigoria, label: Κατηγορία, type: string }
           - { name: klimaka, label: Κλίμακα κατανάλωσης, type: string }
           - { name: timi, label: Τιμή, type: string }
-      - { name: keimeno1, label: "Πάγιο, άλλες χρεώσεις, Δημοτικά Διαμερίσματα, εργασίες", type: rich-text, options: { format: html } }
+      - { name: pagio, label: "Πάγιο τέλος ανά μήνα (π.χ. 5 €)", type: string }
+      - { name: keimeno1, label: "Άλλες χρεώσεις, Δημοτικά Διαμερίσματα, εργασίες", type: rich-text, options: { format: html } }
       - name: syndeseis
         label: Τέλη σύνδεσης
         type: object
