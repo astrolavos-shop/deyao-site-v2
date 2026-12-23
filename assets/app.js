@@ -222,7 +222,7 @@ document.querySelectorAll('[role="tablist"]').forEach(function(list){
     if(f&&!document.getElementById('sv-en')){
       var p=document.createElement('div');p.id='sv-en';p.className='note notranslate';p.setAttribute('translate','no');p.lang='en';
       p.innerHTML='The online fault report form below is provided by SmartVille and is available in Greek only. '+
-        'You can also report a fault by phone, 24 hours a day: water supply <a href="tel:+306946281040">6946281040</a>, '+
+        'You can also report a fault by phone, 24 hours a day: water supply <a href="tel:+302552023474">2552023474</a>, '+
         'sewerage <a href="tel:+306947422763">6947422763</a>.';
       f.parentNode.insertBefore(p,f);
     }
